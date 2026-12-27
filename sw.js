@@ -1,5 +1,5 @@
 // Garde l'app utilisable sans réseau : images et moteur 3D depuis le cache, page et code depuis le réseau quand il est là.
-const C = 'sdb-gh-2';
+const C = 'sdb-gh-3';
 addEventListener('install', () => skipWaiting());
 addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('sdb-') && n !== C).map(n => caches.delete(n)))).then(() => clients.claim())));
 addEventListener('fetch', e => {
