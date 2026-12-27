@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ma salle de bain 3D</title>
+<meta name="description" content="Personnalise ta salle de bain en 3D : 52 sols, 50 peintures, zelliges, meubles, robinets et déco.">
+<meta name="theme-color" content="#221c18"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Salle de bain"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icones/192.png"><link rel="apple-touch-icon" href="icones/180.png">
+<meta property="og:title" content="Ma salle de bain 3D"><meta property="og:description" content="Choisis les sols, les peintures et les meubles, et visite la pièce en 3D."><meta property="og:type" content="website"><meta property="og:image" content="https://raphaelguegnard33-byte.github.io/ma-salle-de-bain/img/partage.jpg">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#191614);--ink:light-dark(#241d18,#f3ece3);--mut:light-dark(#6a5d52,#b7a99b);--band:light-dark(#e9dccb,#2a231e);--acc:light-dark(#8a4a24,#e2a878);--line:light-dark(#d9c9b5,#443a32)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:32px}p{margin:0;max-width:62ch}
+.in{max-width:1240px;margin:0 auto;padding:0 18px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js","three/addons/objects/Reflector.js":"./vendor/Reflector.js","three/addons/geometries/RoundedBoxGeometry.js":"./vendor/RoundedBoxGeometry.js","three/addons/utils/BufferGeometryUtils.js":"./vendor/BufferGeometryUtils.js"}}</script>
+</head>
+<body>
+<style>
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+#app{position:fixed;inset:0;display:grid;grid-template:44% minmax(0,1fr) auto/minmax(0,1fr);background:var(--bg)}
+#stage{grid-row:1;grid-column:1;position:relative;background:#221c18;overflow:hidden}#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:#f3ece3;background:#221c18;text-align:center;padding:20px}
+#vues{position:absolute;left:0;right:0;bottom:9px;display:flex;justify-content:center;gap:4px;padding:0 6px}
+#vues button{min-height:38px;padding:0 11px;border:0;border-radius:19px;background:#1c1714d9;color:#f6efe6;font-size:13.5px;font-weight:500}#vues button[aria-pressed=true]{background:#f6efe6;color:#241d18}
+#act{position:absolute;right:8px;top:calc(8px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:7px}#act button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:22px;background:#1c1714d9;color:#f6efe6}#act button:disabled{opacity:.4}
+#creer{grid-row:2;grid-column:1;display:flex;flex-direction:column}
+#tabs{flex:none;display:flex;gap:6px;overflow-x:auto;padding:9px 14px;scrollbar-width:none;border-bottom:1px solid var(--line)}#tabs::-webkit-scrollbar,.fil::-webkit-scrollbar{display:none}
+#tabs button{flex:none;min-height:42px;padding:0 14px;border:0;border-radius:21px;background:var(--band);font-size:15px;font-weight:600}#tabs button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+#pans{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 22px}#pans h3{font-size:20px;margin:10px 0}#pans p{font-size:14px;color:var(--mut)}
+.fil{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 12px;padding:0 14px;scrollbar-width:none}.fil button{flex:none;min-height:38px;padding:0 13px;border:1px solid var(--line);border-radius:19px;background:none;font-size:14px}.fil button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cib{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:var(--band);border-radius:10px;padding:4px;margin-bottom:10px}.cib button{min-height:40px;border:0;border-radius:7px;background:none;font-size:14px;font-weight:600;padding:0 4px}.cib button[aria-pressed=true]{background:var(--bg)}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:13px 10px}.gr button{display:flex;flex-direction:column;border:0;background:none;padding:0;font-size:13px;line-height:1.2;text-align:start}.gr i{flex:none;display:block;width:100%;aspect-ratio:1;border-radius:12px;margin-bottom:5px;outline:3px solid transparent;outline-offset:2px;box-shadow:inset 0 0 0 1px #0003}.gr button[aria-pressed=true]{font-weight:600}.gr button[aria-pressed=true] i{outline-color:var(--acc)}
+.tx{display:flex;flex-wrap:wrap;gap:8px}.tx button{min-height:46px;padding:0 15px;border:1px solid var(--line);border-radius:12px;background:none;font-size:15px}.tx button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.mod{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px 12px}.mod button{border:0;background:none;padding:0;font-size:14px;font-weight:500;text-align:start}.mod img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin-bottom:5px;outline:3px solid transparent;outline-offset:2px}.mod button[aria-pressed=true] img{outline-color:var(--acc)}
+.mod>div{position:relative}.mod>div button{width:100%}.mod .x{position:absolute;right:5px;top:5px;width:44px!important;height:44px;border-radius:22px;background:#1c1714d9;color:#f6efe6;font-size:20px;line-height:1;text-align:center}
+#regl{display:flex;gap:0 16px;align-items:center}#regl input{flex:1;height:48px;accent-color:var(--acc)}#regl output{font:26px Marcellus,serif;min-width:76px}
+nav{grid-row:3;grid-column:1;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom);z-index:6}nav button{display:grid;justify-items:center;gap:2px;min-height:56px;padding:7px 0 5px;border:0;background:none;font-size:12.5px;font-weight:600;color:var(--mut)}nav button[aria-current=page]{color:var(--acc)}
+.ecran{position:relative;grid-row:1/3;grid-column:1;z-index:5;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding-top:env(safe-area-inset-top)}.ecran[hidden]{display:none}.ecran>.in{padding-top:18px;padding-bottom:26px}.ecran h2{font-size:28px}
+#app.plein{grid-template-rows:minmax(0,1fr) 0 auto}#app.plein #creer{display:none}
+.plus{min-height:48px;padding:0 20px;border:1px solid var(--acc);border-radius:12px;background:var(--acc);color:var(--bg);font-weight:600}
+#inst{background:var(--band)}#inst p{margin:8px 0 14px}#inst button[hidden]{display:none}
+dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,360px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}dialog input{width:100%;height:48px;font:16px Figtree,sans-serif;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;margin:12px 0 16px}dialog div{display:flex;gap:8px;justify-content:flex-end}dialog p{margin:10px 0 16px}dialog .non{border-color:var(--line);background:none;color:inherit}
+@media(min-width:900px),(orientation:landscape) and (max-height:520px){#app{grid-template:minmax(0,1fr) auto/minmax(0,1fr) clamp(320px,34vw,430px)}#stage{grid-row:1/3}#creer,.ecran{grid-column:2;grid-row:1;padding-right:env(safe-area-inset-right)}nav{grid-column:2;grid-row:2}#stage #vues{padding-left:env(safe-area-inset-left)}#app.plein{grid-template:minmax(0,1fr) auto/minmax(0,1fr) clamp(320px,34vw,430px)}#app.plein #creer{display:flex}#plein{display:none!important}}
+</style>
+<div id="app">
+<div id="stage"><div id="wait" role="status">Chargement de la pièce…</div><div id="act"><button id="undo" aria-label="Annuler le dernier changement" disabled><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="rnd" aria-label="Combinaison au hasard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01" stroke-width="2.600"/></svg></button><button id="plein" aria-label="Agrandir la 3D" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div><div id="vues" role="group" aria-label="Point de vue"></div></div>
+<main id="creer"><div id="tabs" role="group" aria-label="Que veux-tu changer ?"></div><div id="pans"></div></main>
+<main id="e-crea" class="ecran" hidden><div class="in"><h2>Mes créations</h2><p style="margin:8px 0 16px;color:var(--mut)">Garde tes salles de bain préférées sur ce téléphone.</p><button class="plus" id="garde">Enregistrer la salle de bain actuelle</button><div class="mod" id="crea" style="margin-top:18px"></div></div></main>
+<main id="e-liste" class="ecran" hidden><style>
+#photos{background:var(--band);padding:36px 0}#photos .in>p{margin:8px 0 18px}
+#rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;max-width:1240px;margin:0 auto;padding:0 18px 6px}
+#rail figure{flex:0 0 min(88%,620px);scroll-snap-align:center;margin:0}#rail img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#0003}
+#rail figcaption{font-size:14px;color:var(--mut);padding-top:6px}
+#mat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px 22px;margin:22px 0 0}#outils{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 30px}#outils button,.sauve{min-height:46px;padding:0 18px;border:1px solid var(--acc);border-radius:10px;background:none;font-weight:600}#outils #share,.sauve{background:var(--acc);color:var(--bg)}#pn{font-size:21px;margin-bottom:12px}#mat dt{font-size:14px;color:var(--mut)}#mat dd{margin:0;font-weight:500}
+</style><section id="photos"><div class="in"><h2>Ma sélection</h2><p id="pt"></p><dl id="mat"></dl><div id="outils"><button id="share">Partager</button><button id="photo">Prendre une photo</button><button id="copy">Copier la liste</button></div><h3 id="pn"></h3></div><div id="rail" tabindex="0" aria-label="Images réalistes du modèle"></div></section></main>
+<main id="e-infos" class="ecran" hidden><section id="inst"><div class="in" style="padding-top:20px;padding-bottom:20px"><h2>Installer l'app</h2><p id="comment"></p><button class="plus" id="installer" hidden>Installer</button></div></section><style>
+.cmp{padding:36px 0 8px}.cmp p{margin:8px 0 18px;color:var(--mut)}.cmp .g{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+.cmp .g button{flex:0 0 min(78%,320px);scroll-snap-align:start;border:0;background:none;padding:0;text-align:start}.cmp .g img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:var(--band)}.cmp .g b{display:block;padding-top:8px}.cmp .g span{font-size:14px;color:var(--mut)}
+</style><section class="cmp"><div class="in"><h2>Des sols en images réalistes</h2><p>Montrés sur la version Sauge et chêne. Touche une image pour poser ce sol dans la pièce 3D.</p><div class="g" id="gsol"></div></div></section><section class="cmp"><div class="in"><h2>Des peintures en images réalistes</h2><p>Trois nuances autour de tilleul, sauge et eucalyptus. Touche une image pour l'essayer.</p><div class="g" id="gmur"></div></div></section><style>
+#plan{padding:40px 0}#plan .in{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+#plan svg{width:100%;height:auto;display:block}#plan text{font:600 13px Figtree,sans-serif;fill:var(--ink)}#plan .c{fill:var(--mut);font-weight:500}
+#plan h2{margin-bottom:12px}#plan ul{margin:0;padding:0;list-style:none}#plan li{padding:12px 0;border-top:1px solid var(--line)}#plan li b{display:block}
+</style><section id="plan"><div class="in"><div><h2>Le plan, vu du dessus</h2>
+<svg viewBox="-34 -34 386 270" role="img" aria-label="Plan : pièce de 3,02 m sur 1,89 m, douche à gauche sur 90 cm, passage central de 1,17 m, baignoire à droite sur 95 cm">
+<rect x="0" y="0" width="302" height="189" fill="none" stroke="var(--ink)" stroke-width="5"/>
+<rect x="0" y="0" width="90" height="189" fill="var(--band)"/><rect x="207" y="0" width="95" height="189" fill="var(--band)"/>
+<rect x="0" y="0" width="90" height="15" fill="var(--ink)" opacity=".75"/>
+<path d="M86.500 15V109" stroke="var(--acc)" stroke-width="4"/>
+<circle cx="45" cy="67" r="16" fill="none" stroke="var(--ink)" stroke-width="1.500"/><path d="M9 21H81" stroke="var(--ink)" stroke-width="3" stroke-dasharray="3 2"/>
+<rect x="98.500" y="0" width="102" height="46" fill="none" stroke="var(--ink)" stroke-width="1.500"/><ellipse cx="149.500" cy="19" rx="23" ry="16" fill="none" stroke="var(--ink)" stroke-width="1.500"/>
+<ellipse cx="256" cy="96" rx="35.500" ry="74" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.500"/>
+<path d="M93 189V116A73 73 0 0 1 166 189" fill="none" stroke="var(--mut)" stroke-dasharray="4 3"/><rect x="93" y="186" width="73" height="6" fill="var(--bg)"/>
+<text x="45" y="140" text-anchor="middle">Douche</text><text x="149" y="70" text-anchor="middle">Vasque</text><text x="256" y="100" text-anchor="middle">Baignoire</text><text x="130" y="210" text-anchor="middle">Porte</text>
+<text class="c" x="45" y="-12" text-anchor="middle">90 cm</text><text class="c" x="149" y="-12" text-anchor="middle">1,17 m</text><text class="c" x="254" y="-12" text-anchor="middle">95 cm</text>
+<text class="c" x="151" y="231" text-anchor="middle">3,02 m</text><text class="c" transform="translate(-14 95) rotate(-90)" text-anchor="middle">1,89 m</text></svg></div>
+<div><h2>À vérifier avant les travaux</h2><ul>
+<li><b>La marche</b>Une marche confortable fait 17 à 20 cm. À 25 ou 30 cm, c'est haut pour sortir mouillé : prévois un revêtement antidérapant, ou reste à 20 cm.</li>
+<li><b>Le sol</b>Dans la douche, demande un carrelage antidérapant pieds nus de classe B (PN18). Ailleurs dans la pièce, la classe A (PN12) suffit. Le marbre poli et les grands carreaux lisses glissent.</li>
+<li><b>La baignoire</b>La pièce fait 1,89 m de profondeur : j'ai pris une baignoire de 1,48 m × 71 cm. Un modèle de 1,60 m passerait, mais presque collé aux murs.</li>
+<li><b>Le poids</b>Une baignoire îlot pleine, plus l'estrade, pèse plusieurs centaines de kilos. Fais valider le plancher par un professionnel.</li>
+<li><b>L'évacuation</b>Les estrades laissent de la place pour les tuyaux, le siphon et la pente. L'étanchéité sous le carrelage est indispensable.</li>
+<li><b>L'électricité</b>Bandeaux, miroir et appliques sont près de l'eau : volumes de sécurité de la norme NF C 15-100 à respecter.</li>
+<li><b>La porte</b>Ouverte, elle vient devant l'entrée de la douche. Une porte coulissante libérerait le passage.</li></ul></div></div></section></main>
+<nav aria-label="Menu"><button data-e="creer" aria-current="page"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg>Créer</button><button data-e="crea"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10Z"/></svg>Créations</button><button data-e="liste"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.500 6h.01M4.500 12h.01M4.500 18h.01"/></svg>Ma liste</button><button data-e="infos"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5M12 8h.01"/></svg>Infos</button></nav>
+</div>
+<dialog id="dlg"><form method="dialog"><h3 id="dt"></h3><p id="dp"></p><input id="di" maxlength="40" aria-label="Nom" autocomplete="off"><div><button class="plus non" value="non" formnovalidate>Annuler</button><button class="plus" value="oui" id="dok">OK</button></div></form></dialog>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { build, materials, STYLES, ROOM } from './scene.js';
+import { GROUPES, G, resoudre, actif } from './choix.js';
+{
+const $ = i => document.getElementById(i), ids = Object.keys(STYLES), VIG = ["s_marbre","s_mcreme","s_mrose","s_mgris","s_msauge","s_mvert","s_mnoir","s_mbleu","s_travertin","s_tnoce","s_bourgogne","s_pgrise","s_ardoise","s_quartz","s_terrazzo","s_tzblanc","s_tzrose","s_tzterre","s_tzgris","s_tznoir","s_damier","s_dnoir","s_dbeige","s_dgris","s_dterre","s_deuca","s_ciment","s_cbleu","s_cterre","s_cnoir","s_evert","s_ebleu","s_moulin","s_hexa","s_hblanc","s_hterre","s_hnoir","s_hbleu","s_chene","s_bclair","s_bnoyer","s_bgris","s_lchene","s_lnoyer","s_lclair","s_beton","s_bgclair","s_bfonce","s_bsauge","s_tomette","s_zblanc","s_zsauge","fsauge","famande","feucalyptus","folive","femeraude","fsapin","fperle","frose","fterre","focre","fciel","fnuit","fnoir","fbordeaux","zclair","zmajorelle","zmelange","zetoile","zellige","zelligevert","calacatta","emeraude","travertin","noirmarbre","chenec","chene","miel","teck","noyer","noirbois"];
+const VUES = { face: 'Face', dessus: 'Dessus', douche: 'Douche', bain: 'Bain', porte: 'Porte' }, CAP = { face: "Vue depuis l'entrée", bain: 'Vers la baignoire', douche: 'Vers la douche' };
+const NOTE = { marbre: 'Lumineux et chic. En grès effet marbre, il est plus simple à entretenir.', travertin: 'Doux et chaleureux. La pierre naturelle doit être protégée contre les taches.', terrazzo: 'Gai et facile à vivre : les éclats rappellent le vert des murs.', damier: 'Le plus élégant avec le laiton, très « bel appartement ».', ciment: 'Du caractère. Existe en grès, sans entretien particulier.', hexa: 'Petits carreaux, beaucoup de joints : bonne accroche dans la douche.', chene: "L'aspect du parquet, sans craindre l'eau.", beton: 'Très épuré, presque sans joints. À confier à un applicateur expérimenté.' };
+const METAL = { laiton: '#c99b4e', or: '#e0ae52', bronze: '#8d6a4b', cuivre: '#b8704a', nickel: '#bdb6ab', chrome: '#d8dadd', noirmat: '#17171a' }, UNI = { ...METAL, blancmat: '#f2efe9', blancbrillant: '#fdfdfb', sable: '#dccdb6', noirbain: '#1b1b1d', porte: '#f1eee8' };
+let group, mirror, vue = 'face', R, cam, ctl, scene, mat, dirty = true, tw = null, onglet = 'modele';
+const cible = { sol: 'sol_estrade', peinture: 'peinture' }, filtre = {}, passe = [];
+// État : modèle de départ (cur), changements faits par-dessus (o), hauteur des estrades (h, en m)
+let cur = 'sauge', o = {}, h = .25;
+try { const s = JSON.parse(localStorage.getItem('sdb') || 'null'); if (s && STYLES[s.cur]) { cur = s.cur; o = Object.fromEntries(Object.entries(s.o ?? {}).filter(([g, k]) => G[g]?.items.some(i => i[0] === k))); h = Math.min(.3, Math.max(.2, +s.h || .25)); } } catch {}
+const propre = s => STYLES[s?.cur] ? { cur: s.cur, o: Object.fromEntries(Object.entries(s.o ?? {}).filter(([g, k]) => G[g]?.items.some(i => i[0] === k))), h: Math.min(.3, Math.max(.2, +s.h || .25)) } : null;
+const lire = () => { const m = location.hash.match(/^#c=([\w-]+)$/); if (!m) return null; try { return propre(JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))); } catch { return null; } };
+{ const s = lire(); if (s) { passe.push(JSON.stringify({ cur, o, h })); ({ cur, o, h } = s); history.replaceState(null, '', location.pathname); } } // lien reçu : « Annuler » rend sa propre création
+let crea = []; try { crea = (JSON.parse(localStorage.getItem('sdb-creations') || '[]')).filter(c => propre(c.e)); } catch {}
+const garder = () => { try { localStorage.setItem('sdb-creations', JSON.stringify(crea)); return true; } catch { return false; } };
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+const fond = v => { const i = VIG.indexOf(v); if (i >= 0) return `background:url(tex/vignettes.jpg) ${i % 12 / 11 * 100}% ${(i / 12 | 0) / 6 * 100}%/1200% 700%`; const c = v[1] === '#' ? v.slice(1) : UNI[v]; return `background:${METAL[v] ? `linear-gradient(135deg,${c},#fff8 45%,${c} 60%),${c}` : c}`; };
+const but = (g, i, on, txt) => `<button data-g="${g}" data-k="${i[0]}" aria-pressed="${on}">${txt ? '' : `<i style="${fond(i[2] ?? i[0])}"></i>`}${i[1]}</button>`;
+const TABS = [['modele', 'Modèle'], ...GROUPES.filter(g => g.nom && !g.cache).map(g => [g.id, g.nom]), ['hauteur', 'Estrades']];
+$('tabs').innerHTML = TABS.map(([k, n]) => `<button data-t="${k}">${n}</button>`).join('');
+$('vues').innerHTML = Object.entries(VUES).map(([k, v]) => `<button data-v="${k}">${v}</button>`).join('');
+$('gsol').innerHTML = Object.keys(NOTE).map(k => `<button data-g="sol" data-k="${k}"><img loading="lazy" src="img/sol_${k}.jpg" alt=""><b>${G.sol.items.find(i => i[0] === k)[1]}</b><span>${NOTE[k]}</span></button>`).join('');
+$('gmur').innerHTML = G.peinture.items.slice(0, 9).map(i => `<button data-g="peinture" data-k="${i[0]}"><img loading="lazy" src="img/mur_${i[0]}.jpg" alt=""><b>${i[1]}</b></button>`).join('');
+
+function bloc(g) {
+  const c = cible[g.id], vu = c ? c.split('_')[0] : g.id, a = actif(STYLES[cur], o, vu), f = filtre[g.id], fam = [...new Set(g.items.map(i => i[3]).filter(Boolean))];
+  return `<h3>${g.titre ?? g.nom}</h3>` + (g.cibles ? `<div class="cib" role="group" aria-label="Où l'appliquer">${Object.entries(g.cibles).map(([k, n]) => `<button data-c="${g.id}" data-k="${k}" aria-pressed="${k === c}">${n}</button>`).join('')}</div>` : '')
+    + (fam.length > 1 ? `<div class="fil" role="group" aria-label="Familles">${['Tout', ...fam].map(n => `<button data-f="${g.id}" data-k="${n}" aria-pressed="${n === (f ?? 'Tout')}">${n}</button>`).join('')}</div>` : '')
+    + `<div class="${g.texte ? 'tx' : 'gr'}">${g.items.filter(i => !f || f === 'Tout' || i[3] === f).map(i => but(g.id, i, i[0] === a, g.texte)).join('')}</div>`;
+}
+function panneau(garde = true) {
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === onglet));
+  const sc = $('pans').querySelector('.fil')?.scrollLeft, sy = garde ? $('pans').scrollTop : 0;
+  $('pans').innerHTML = onglet === 'modele' ? `<h3>Modèles</h3><p>Choisir un modèle remplace tes changements. La flèche en haut de la 3D les fait revenir.</p><div class="mod" style="margin-top:12px">${ids.map(i => `<button data-m="${i}" aria-pressed="${i === cur}"><img src="img/${i}_face.jpg" alt="">${STYLES[i].nom}</button>`).join('')}</div>`
+    : onglet === 'hauteur' ? `<h3><label for="haut">Hauteur des estrades</label></h3><div id="regl"><input type="range" id="haut" min="20" max="30" step="1" value="${Math.round(h * 100)}"><output id="hv" for="haut">${Math.round(h * 100)} cm</output></div><p>20 cm est la hauteur la plus confortable pour monter et descendre.</p>`
+    : GROUPES.filter(g => !g.cache && (g.id === onglet || g.avec === onglet)).map(bloc).join('');
+  const fl = $('pans').querySelector('.fil'); if (fl && sc) fl.scrollLeft = sc; $('pans').scrollTop = sy;
+}
+const nomDe = (g, k) => G[g].items.find(i => i[0] === k)?.[1];
+function liste() { // récapitulatif en clair
+  const n = id => nomDe(id, actif(STYLES[cur], o, id)), L = { 'Modèle de départ': STYLES[cur].nom, 'Sol': n('sol') };
+  if (n('estrade') !== n('sol')) L['Sol des estrades'] = n('estrade');
+  L['Zelliges de la douche'] = n('zellige'); L['Mur de la baignoire'] = ['arche', 'zelliges', 'tasseaux'].includes(actif(STYLES[cur], o, 'finition')) ? n('finition') + (actif(STYLES[cur], o, 'finition') === 'arche' ? ', peinture ' + n('peinture') : '') : 'Peinture ' + n('peinture') + ', ' + n('finition').toLowerCase();
+  L['Autres murs'] = n('murs') ?? 'Enduit blanc'; L['Meuble'] = n('bois') + ', ' + n('meuble').toLowerCase(); L['Plan et vasque'] = n('plan') + ', vasque ' + n('vasque').toLowerCase(); L['Robinets'] = n('metal'); L['Baignoire'] = n('bain') + ', ' + n('forme').toLowerCase(); L['Douche'] = n('verre') + ', pomme ' + n('tete').toLowerCase();
+  L['Miroir et lumière'] = n('miroir') + ', ' + n('lampe').toLowerCase() + (actif(STYLES[cur], o, 'lustre') === 'oui' ? ', lustre' : ''); L['Déco'] = [n('deco'), 'linge ' + n('linge')?.toLowerCase(), n('plante')?.toLowerCase()].filter(x => x && !x.includes('undefined')).join(', '); L['Porte'] = n('porte'); L['Estrades'] = Math.round(h * 100) + ' cm'; return L;
+}
+let rail;
+function maj() {
+  const L = liste(), m = Object.keys(o).length;
+  $('pt').textContent = m ? 'Voici ta salle de bain, avec tes changements.' : 'Pour l\'instant, c\'est le modèle de départ. Change ce que tu veux au-dessus.';
+  $('mat').innerHTML = Object.entries(L).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''); $('undo').disabled = !passe.length;
+  if (rail !== cur) { rail = cur; $('pn').textContent = `Le modèle ${STYLES[cur].nom} en images réalistes`; $('rail').innerHTML = ['face', 'bain', 'douche'].map(v => `<figure><img src="img/${cur}_${v}.jpg" alt="${CAP[v]}"><figcaption>${CAP[v]}, sans tes changements</figcaption></figure>`).join(''); $('rail').scrollLeft = 0; }
+  panneau(); try { localStorage.setItem('sdb', JSON.stringify({ cur, o, h })); } catch {}
+}
+const memo = () => { passe.push(JSON.stringify({ cur, o, h })); if (passe.length > 60) passe.shift(); };
+function choisir(g, k, bouge = true) { memo(); const c = cible[g]; if (c) c.split('_').forEach(q => o[q] = k); else o[g] = k; if (R) { if (bouge && G[g].vue) go(c === 'murs' ? 'face' : c === 'estrade' ? 'dessus' : G[g].vue); set(); } maj(); }
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; onglet = b.dataset.t; panneau(false); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); };
+$('pans').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.m) { memo(); cur = d.m; o = {}; if (R) set(); maj(); } else if (d.c) { cible[d.c] = d.k; panneau(); } else if (d.f) { filtre[d.f] = d.k; panneau(); } else if (d.g) choisir(d.g, d.k);
+  const s = d.m ? `[data-m="${d.m}"]` : d.c ? `[data-c][data-k="${d.k}"]` : d.f ? `[data-f][data-k="${d.k}"]` : `[data-g="${d.g}"][data-k="${d.k}"]`; $('pans').querySelector(s)?.focus({ preventScroll: true }); };
+let to; $('pans').oninput = e => { if (e.target.id !== 'haut') return; clearTimeout(to); $('hv').textContent = e.target.value + ' cm'; const v = e.target.value / 100; to = setTimeout(() => { memo(); h = v; if (R) set(); $('undo').disabled = false; $('mat').lastElementChild.lastElementChild.textContent = Math.round(h * 100) + ' cm'; try { localStorage.setItem('sdb', JSON.stringify({ cur, o, h })); } catch {} }, 90); };
+$('gsol').onclick = $('gmur').onclick = e => { const b = e.target.closest('button'); if (!b) return; onglet = b.dataset.g; choisir(b.dataset.g, b.dataset.k); ecran('creer'); };
+$('undo').onclick = () => { if (!passe.length) return; ({ cur, o, h } = JSON.parse(passe.pop())); if (R) set(); maj(); };
+$('rnd').onclick = () => { memo(); const t = a => a[Math.random() * a.length | 0], p = g => t(G[g].items)[0]; cur = t(ids); const s = p('sol'); o = { sol: s, estrade: s, zellige: p('zellige'), peinture: t(G.peinture.items.filter(i => ['Verts', 'Blancs', 'Beiges et ocres', 'Bleus'].includes(i[3])))[0], bois: p('bois'), metal: p('metal'), finition: t(['lisse', 'moulures', 'cadres']), miroir: p('miroir'), lampe: p('lampe'), verre: p('verre'), forme: p('forme'), meuble: p('meuble') }; if (R) { go('face'); set(); } maj(); };
+function image(l) { group.getObjectByName('FRONT').visible = cam.position.z < -.04; R.render(scene, cam); if (!l) return R.domElement; const s = R.domElement, c = document.createElement('canvas'); c.width = l; c.height = l * .75; const k = Math.max(c.width / s.width, c.height / s.height); c.getContext('2d').drawImage(s, (c.width - s.width * k) / 2, (c.height - s.height * k) / 2, s.width * k, s.height * k); return c; }
+function creas() { $('crea').innerHTML = crea.map((c, i) => `<div><button data-n="${i}"><img src="${esc(c.v)}" alt="">${esc(c.n)}</button><button class="x" data-x="${i}" aria-label="Supprimer ${esc(c.n)}">×</button></div>`).join('') || '<p>Rien pour le moment.</p>'; }
+function demander(titre, texte, ok, nom) { return new Promise(r => { const d = $('dlg'); $('dt').textContent = titre; $('dp').textContent = texte; $('dp').hidden = !texte; $('di').hidden = nom === undefined; $('di').value = nom ?? ''; $('dok').textContent = ok; d.returnValue = ''; d.onclose = () => r(d.returnValue === 'oui' ? ($('di').value.trim() || nom || true) : null); d.showModal(); if (nom !== undefined) $('di').select(); }); }
+$('di').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('dok').click(); } };
+$('garde').onclick = async () => { if (!group) return; const n = await demander('Nom de cette création', '', 'Enregistrer', `Création ${crea.length + 1}`); if (!n) return; crea.unshift({ n, e: { cur, o: { ...o }, h }, v: image(320).toDataURL('image/jpeg', .8) }); if (!garder()) { crea.shift(); demander("Impossible d'enregistrer", "Ce téléphone n'a plus de place pour l'app ou navigue en mode privé.", "D'accord"); } creas(); };
+$('crea').onclick = async e => { const d = e.target.closest('button')?.dataset; if (!d) return; if (d.x) { const c = crea[d.x]; if (await demander('Supprimer cette création ?', `« ${c.n} » sera effacée de ce téléphone.`, 'Supprimer')) { crea = crea.filter(q => q !== c); garder(); creas(); } } else { memo(); ({ cur, o, h } = propre(crea[d.n].e)); if (R) { go('face', true); set(); } maj(); ecran('creer'); } };
+function ecran(k) { for (const e of ['crea', 'liste', 'infos']) $('e-' + e).hidden = e !== k; document.querySelectorAll('nav button').forEach(b => b.dataset.e === k ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); if (k === 'crea') creas(); if (k !== 'creer') { $('e-' + k).scrollTop = 0; plein(false); } dirty = true; }
+document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) { if (b.dataset.e === 'creer') plein(false); ecran(b.dataset.e); } };
+function plein(v) { $('app').classList.toggle('plein', v); $('plein').setAttribute('aria-pressed', v); $('plein').setAttribute('aria-label', v ? 'Revenir aux choix' : 'Agrandir la 3D'); }
+$('plein').onclick = () => plein(!$('app').classList.contains('plein'));
+// Installation sur l'écran d'accueil
+const installee = matchMedia('(display-mode:standalone)').matches || navigator.standalone, ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); let inv;
+$('inst').hidden = !!installee; $('comment').textContent = ios ? "Dans Safari, touche le bouton Partager, puis « Sur l'écran d'accueil ». L'app s'ouvrira en plein écran, avec son icône." : "Dans le menu du navigateur, choisis « Ajouter à l'écran d'accueil » ou « Installer l'application ».";
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); inv = e; $('installer').hidden = false; $('comment').textContent = "L'app s'ouvrira en plein écran, avec son icône sur ton téléphone."; });
+$('installer').onclick = async () => { if (!inv) return; inv.prompt(); await inv.userChoice; inv = null; $('installer').hidden = true; };
+addEventListener('appinstalled', () => $('inst').hidden = true);
+const dire = (b, t) => { const a = b.dataset.txt ??= b.textContent; b.textContent = t; setTimeout(() => b.textContent = a, 1800); };
+$('share').onclick = async () => { const url = location.origin + location.pathname + '#c=' + btoa(JSON.stringify({ cur, o, h })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); try { if (navigator.share) await navigator.share({ title: 'Ma salle de bain 3D', url }); else { await navigator.clipboard.writeText(url); dire($('share'), 'Lien copié'); } } catch (e) { if (e.name !== 'AbortError') dire($('share'), 'Partage impossible'); } };
+$('photo').onclick = () => group && image().toBlob(async b => { const f = new File([b], 'ma-salle-de-bain.jpg', { type: 'image/jpeg' }); if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) { try { await navigator.share({ files: [f] }); } catch {} return; } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, 'image/jpeg', .92);
+addEventListener('hashchange', () => { const s = lire(); if (s) { memo(); ({ cur, o, h } = s); history.replaceState(null, '', location.pathname); if (R) set(); maj(); } });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+$('copy').onclick = async () => { const b = $('copy'); try { await navigator.clipboard.writeText('Ma salle de bain\n' + Object.entries(liste()).map(([a, x]) => `- ${a} : ${x}`).join('\n')); b.textContent = 'Copié'; } catch { b.textContent = 'Copie impossible ici'; } setTimeout(() => b.textContent = 'Copier la liste', 1800); };
+maj();
+
+const { W, D, H } = ROOM;
+function start() {
+  R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.toneMapping = THREE.ACESFilmicToneMapping; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
+  $('stage').prepend(R.domElement); scene = new THREE.Scene(); scene.background = new THREE.Color('#221c18');
+  cam = new THREE.PerspectiveCamera(55, 1, .03, 40); ctl = new OrbitControls(cam, R.domElement); ctl.enableDamping = true; ctl.enablePan = false; ctl.maxDistance = 9; ctl.addEventListener('change', () => dirty = true); ctl.addEventListener('start', () => tw = null); R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); location.reload(); }); ctl.rotateSpeed = .6;
+  mat = materials('tex/', Math.min(8, R.capabilities.getMaxAnisotropy())); THREE.DefaultLoadingManager.onProgress = (_, a, b) => { $('wait').textContent = `Chargement de la pièce… ${Math.round(a / b * 100)} %`; };
+  const hemi = new THREE.HemisphereLight('#fff3e2', '#b79f86', .9); scene.add(hemi);
+  const s = new THREE.SpotLight('#ffe9cf', 16, 6, 1.25, .8, 1.6); s.position.set(W / 2, H - .04, -D / 2); s.target.position.set(W / 2, 0, -D / 2); s.castShadow = true; s.shadow.mapSize.set(1024, 1024); s.shadow.camera.near = .1; s.shadow.bias = -.0004; s.shadow.normalBias = .02; s.shadow.radius = 5; scene.add(s, s.target);
+  for (const [x, y, z, p] of [[.45, 2.2, -.95, 1.5], [2.5, 2.2, -.9, 1.5], [1.5, 1.7, -1.45, .8]]) { const l = new THREE.PointLight('#ffdfba', p, 4, 1.6); l.position.set(x, y, z); scene.add(l); }
+  set(); size(); go('face', true); new ResizeObserver(size).observe($('stage')); loop();
+}
+let env;
+const SH = { ...Reflector.ReflectorShader, fragmentShader: Reflector.ReflectorShader.fragmentShader.replace('blendOverlay( base.rgb, color )', 'base.rgb * color * .92') };
+function envi() { // reflets calculés depuis la vraie pièce
+  const cr = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cc = new THREE.CubeCamera(.05, 20, cr); cc.position.set(1.5, 1.3, -.8); scene.add(cc);
+  scene.environment = null; const F = group.getObjectByName('FRONT'), f = F.visible; F.visible = true; if (mirror) mirror.visible = false; R.shadowMap.needsUpdate = true; const tm = R.toneMapping; cc.update(R, scene); R.toneMapping = tm; F.visible = f; if (mirror) mirror.visible = true;
+  const p = new THREE.PMREMGenerator(R), t = p.fromCubemap(cr.texture); env?.dispose(); env = t; scene.environment = t.texture; p.dispose(); cr.dispose(); scene.remove(cc); dirty = true;
+}
+let tour = 0;
+async function set() { // construit la pièce, attend ses images, puis remplace l'ancienne d'un coup
+  const t = ++tour, S = resoudre(STYLES[cur], o), g2 = build(S, h, mat); await mat.pret();
+  if (t !== tour) return g2.traverse(q => q.geometry?.dispose());
+  if (group) { scene.remove(group); group.traverse(q => q.geometry?.dispose()); mirror?.dispose?.(); }
+  group = g2; scene.add(group); mirror = null;
+  const m = group.getObjectByName('R_miroir'); if (m) { const g = m.geometry.clone(); g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); g.translate(-c.x, -c.y, -c.z); mirror = new Reflector(g, { textureWidth: 768, textureHeight: 768, color: 0xffffff, multisample: 4, shader: SH }); mirror.position.copy(c); group.remove(m); group.add(mirror);
+    const F = group.getObjectByName('FRONT'), ob = mirror.onBeforeRender; mirror.onBeforeRender = function (...a) { const f = F.visible; F.visible = true; const su = R.shadowMap.needsUpdate; ob.apply(this, a); F.visible = f; R.shadowMap.needsUpdate = su; }; }
+  R.toneMappingExposure = .84; R.shadowMap.needsUpdate = true; envi(); $('wait').hidden = true; $('wait').style.display = 'none';
+}
+const PV = () => { const a = cam.aspect, d = Math.max(2.35, 1.42 / Math.tan(Math.atan(Math.tan(55 / 2 * Math.PI / 180) * a)) + .1); return {
+  face: [[W / 2, 1.5, d], [W / 2, 1.15, -.9], 55], dessus: [[W / 2 + .3, 3.9 + d * .84, d * .78], [W / 2, .3, -D / 2], 45], douche: [[2.94, 1.78, -.66], [.55, 1.2, -1.0], a < 1 ? 92 : 72], bain: [[.18, 1.68, -.34], [2.3, .92, -1.0], a < 1 ? 92 : 72], porte: [[1.5, 1.55, -1.8], [1.5, 1.2, -.3], a < 1 ? 95 : 80] }; };
+function go(v, now) { vue = v; const [p, t, f] = PV()[v]; const to = { p: new THREE.Vector3(...p), t: new THREE.Vector3(...t), f }; document.querySelectorAll('#vues button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  if (now || matchMedia('(prefers-reduced-motion:reduce)').matches) { cam.position.copy(to.p); ctl.target.copy(to.t); cam.fov = f; cam.updateProjectionMatrix(); ctl.update(); tw = null; dirty = true; } else tw = { a: { p: cam.position.clone(), t: ctl.target.clone(), f: cam.fov }, b: to, s: performance.now() }; }
+function size() { const w = $('stage').clientWidth, hh = $('stage').clientHeight; if (!w || !hh) return; R.setSize(w, hh, false); cam.aspect = w / hh; cam.updateProjectionMatrix(); if (vue) go(vue, true); }
+function loop() { requestAnimationFrame(loop);
+  if (tw) { let k = Math.min(1, (performance.now() - tw.s) / 1100); const e = k * k * (3 - 2 * k); cam.position.lerpVectors(tw.a.p, tw.b.p, e); ctl.target.lerpVectors(tw.a.t, tw.b.t, e); cam.fov = tw.a.f + (tw.b.f - tw.a.f) * e; cam.updateProjectionMatrix(); dirty = true; if (k === 1) tw = null; }
+  ctl.update(); if (!dirty || !group) return; dirty = false; group.getObjectByName('FRONT').visible = cam.position.z < -.04; R.render(scene, cam); }
+
+$('vues').onclick = e => { const b = e.target.closest('button'); if (b && R) go(b.dataset.v); };
+try { start(); window.__ok = 1; } catch (e) { console.error(e); $('wait').textContent = "La 3D ne démarre pas sur cet appareil. Les images réalistes sont dans Infos."; $('vues').hidden = true; }
+}
+</script>
+</body>
+</html>
