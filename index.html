@@ -25,9 +25,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 </head>
 <body>
 <style>
-html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+html,body{height:var(--h,100%);overflow:hidden;overscroll-behavior:none}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-#app{position:fixed;inset:0;display:grid;grid-template:44% minmax(0,1fr) auto/minmax(0,1fr);background:var(--bg)}
+#app{position:fixed;left:0;right:0;top:0;height:var(--h,100%);display:grid;grid-template:44% minmax(0,1fr) auto/minmax(0,1fr);background:var(--bg)}
 #stage{grid-row:1;grid-column:1;position:relative;background:#221c18;overflow:hidden}#stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #wait{position:absolute;inset:0;display:grid;place-items:center;color:#f3ece3;background:#221c18;text-align:center;padding:20px}
 #vues{position:absolute;left:0;right:0;bottom:9px;display:flex;justify-content:center;gap:4px;padding:0 6px}
@@ -44,7 +44,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit
 .mod{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px 12px}.mod button{border:0;background:none;padding:0;font-size:14px;font-weight:500;text-align:start}.mod img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin-bottom:5px;outline:3px solid transparent;outline-offset:2px}.mod button[aria-pressed=true] img{outline-color:var(--acc)}
 .mod>div{position:relative}.mod>div button{width:100%}.mod .x{position:absolute;right:5px;top:5px;width:44px!important;height:44px;border-radius:22px;background:#1c1714d9;color:#f6efe6;font-size:20px;line-height:1;text-align:center}
 #regl{display:flex;gap:0 16px;align-items:center}#regl input{flex:1;height:48px;accent-color:var(--acc)}#regl output{font:26px Marcellus,serif;min-width:76px}
-nav{grid-row:3;grid-column:1;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom);z-index:6}nav button{display:grid;justify-items:center;gap:2px;min-height:56px;padding:7px 0 5px;border:0;background:none;font-size:12.5px;font-weight:600;color:var(--mut)}nav button[aria-current=page]{color:var(--acc)}
+nav{grid-row:3;grid-column:1;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 14px));z-index:6}nav button{display:grid;justify-items:center;gap:2px;min-height:56px;padding:7px 0 5px;border:0;background:none;font-size:12.5px;font-weight:600;color:var(--mut)}nav button[aria-current=page]{color:var(--acc)}
 .ecran{position:relative;grid-row:1/3;grid-column:1;z-index:5;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding-top:env(safe-area-inset-top)}.ecran[hidden]{display:none}.ecran>.in{padding-top:18px;padding-bottom:26px}.ecran h2{font-size:28px}
 #app.plein{grid-template-rows:minmax(0,1fr) 0 auto}#app.plein #creer{display:none}
 .plus{min-height:48px;padding:0 20px;border:1px solid var(--acc);border-radius:12px;background:var(--acc);color:var(--bg);font-weight:600}
@@ -52,6 +52,13 @@ nav{grid-row:3;grid-column:1;display:grid;grid-template-columns:repeat(4,1fr);bo
 dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,360px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000a}dialog input{width:100%;height:48px;font:16px Figtree,sans-serif;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:none;color:inherit;margin:12px 0 16px}dialog div{display:flex;gap:8px;justify-content:flex-end}dialog p{margin:10px 0 16px}dialog .non{border-color:var(--line);background:none;color:inherit}
 @media(min-width:900px),(orientation:landscape) and (max-height:520px){#app{grid-template:minmax(0,1fr) auto/minmax(0,1fr) clamp(320px,34vw,430px)}#stage{grid-row:1/3}#creer,.ecran{grid-column:2;grid-row:1;padding-right:env(safe-area-inset-right)}nav{grid-column:2;grid-row:2}#stage #vues{padding-left:env(safe-area-inset-left)}#app.plein{grid-template:minmax(0,1fr) auto/minmax(0,1fr) clamp(320px,34vw,430px)}#app.plein #creer{display:flex}#plein{display:none!important}}
 </style>
+<script>
+// iPhone, app installée : le système annonce une hauteur sans la barre d'état. On prend la vraie hauteur de l'écran.
+if (navigator.standalone && /iP(hone|od)/.test(navigator.userAgent)) {
+  const cale = () => { const l = innerWidth > innerHeight, e = l ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height); document.documentElement.style.setProperty('--h', Math.max(innerHeight, e) + 'px'); };
+  cale(); addEventListener('resize', cale); addEventListener('orientationchange', () => setTimeout(cale, 300));
+}
+</script>
 <div id="app">
 <div id="stage"><div id="wait" role="status">Chargement de la pièce…</div><div id="act"><button id="undo" aria-label="Annuler le dernier changement" disabled><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="rnd" aria-label="Combinaison au hasard"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01" stroke-width="2.600"/></svg></button><button id="plein" aria-label="Agrandir la 3D" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div><div id="vues" role="group" aria-label="Point de vue"></div></div>
 <main id="creer"><div id="tabs" role="group" aria-label="Que veux-tu changer ?"></div><div id="pans"></div></main>
