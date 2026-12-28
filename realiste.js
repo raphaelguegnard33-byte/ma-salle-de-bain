@@ -1,28 +1,41 @@
 // Mode réaliste : quand la vue est immobile, on additionne des dizaines d'images où chaque lampe se déplace un peu.
 // La moyenne donne des ombres douces, des coins plus sombres et une lumière qui rebondit sur les murs.
 import * as THREE from 'three';
-const N = 128, DUREE = 7000;
-const EMP = [[.45, -.45], [1.18, -.5], [1.8, -.5], [2.55, -.4], [2.55, -1.3], [1.5, -1.35]]; // les spots du plafond
+const N = 80, DUREE = 7000;
+const EMP = [[[.45, -.45], [1.18, -.5]], [[1.8, -.5], [1.5, -1.35]], [[2.55, -.4], [2.55, -1.3]]]; // les spots du plafond, deux par deux
 const VS = 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
 const quasi = (i, k) => ((i + 1) * [.8566749, .7338919, .6287067, .5385972, .4614029, .3952739, .3386199, .2900863, .245122, .1987654][k]) % 1;
 
 export function realiste(R, scene, cam, { W, D, H }) {
   const amb = { value: 1 }, V = new THREE.Vector3();
   const lampe = (c, i, a, d) => { const l = new THREE.SpotLight(c, i, 9, a, 1, d); l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.camera.near = .04; l.shadow.bias = -.0006; l.shadow.normalBias = .012; l.shadow.radius = 3; l.visible = false; scene.add(l, l.target); return l; };
-  const S1 = lampe('#fff0dc', 7.5, 1.12, 1.7), S2 = lampe('#fff3e4', 6.2, 1.3, 1.5), S3 = lampe('#fff6ec', 2.7, 1.35, 1.1), S4 = lampe('#fff1e2', 2, 1.35, 1);
-  const L = [S1, S2, S3, S4], hemi = new THREE.HemisphereLight('#fff4e6', '#c9b49a', .16); hemi.visible = false; scene.add(hemi);
+  const SP = [0, 1, 2].map(() => lampe('#fff0dc', 2.9, 1.12, 1.7)), PL = lampe('#fff3e4', 5.6, 1.3, 1.5), MU = lampe('#fff6ec', 2.6, 1.35, 1.1), SO = lampe('#fff1e2', 2, 1.35, 1), AP = lampe('#ffe3bd', 1.5, 1.38, 1.4), RU = lampe('#ffe0b4', 1.7, 1.35, 1.2);
+  const L = [...SP, PL, MU, SO, AP, RU]; for (const l of L) l.userData.i = l.intensity;
+  const hemi = new THREE.HemisphereLight('#fff4e6', '#c9b49a', .16); hemi.visible = false; scene.add(hemi);
+  // Petites lueurs tout près des bandeaux et des appliques (sans ombre) : [groupe, puissance, portée, x, y, z, demi-longueur sur z, sur x]
+  const LU = [['lede', .16, .75, .98, .14, -.5, .42, 0], ['lede', .16, .75, .98, .14, -1.35, .42, 0], ['lede', .16, .75, 1.99, .14, -.5, .42, 0], ['lede', .16, .75, 1.99, .14, -1.35, .42, 0], ['ledn', .2, .8, 1.5, .4, -1.62, 0, .4], ['ledn', .1, .6, 1.5, 1.66, -1.7, 0, .3], ['opale', .16, .9, 1.02, 1.72, -1.7, 0, 0], ['opale', .16, .9, 1.97, 1.72, -1.7, 0, 0]]
+    .map(d => { const l = new THREE.PointLight('#ffd9a6', d[1], d[2], 1.4); l.userData.d = d; scene.add(l); return l; });
   const met = (l, x, y, z, dx, dy, dz) => { l.position.set(x, y, z); l.target.position.set(x + dx, y + dy, z + dz); l.target.updateMatrixWorld(); };
-  const fixe = () => { met(S1, 1.18, H - .02, -.5, .12, -1, -.12); met(S2, W / 2 + .35, H - .03, -.8, 0, -1, 0); met(S3, W / 2, 1.7, -.04, 0, -.1, -1); met(S4, 1.5, .3, -.6, 0, 1, 0); };
+  let lustre = false, appl = true;
+  const lueurs = f => LU.forEach((l, k) => { const d = l.userData.d; l.position.set(d[3] + f(k) * d[7], d[4], d[5] + f(k) * d[6]); });
+  const fixe = () => {
+    EMP.forEach(([a, b], k) => met(SP[k], (a[0] + b[0]) / 2, H - .02, (a[1] + b[1]) / 2, 0, -1, 0));
+    met(PL, W / 2, H - .03, -D / 2, 0, -1, 0); met(MU, W / 2, 1.5, -.04, 0, -.1, -1); met(SO, 1.5, .05, -.6, 0, 1, 0); met(RU, W - .42, H - .05, -D / 2, .1, -1, 0);
+    if (appl) met(AP, 1.5, 1.75, -D + .2, 0, -.15, 1); else met(AP, 1.5, H - .3, -.75, 0, -1, 0); lueurs(() => 0);
+  };
   function bouge(i) {
-    const q = k => quasi(i, k), e = EMP[i % 6], a = q(0) * 6.283, r = .07 * Math.sqrt(q(1));
-    met(S1, e[0] + Math.cos(a) * r, H - .02, e[1] + Math.sin(a) * r, 0, -1, 0);
-    met(S2, .12 + q(2) * (W - .24), H - .03, -.1 - q(3) * (D - .2), (q(4) - .5) * .5, -1, (q(5) - .5) * .5);
-    const y = .5 + q(6) * 1.8, u = q(7), m = i % 4; // rebonds sur les murs
-    if (m === 0) met(S3, .04, y, -.08 - u * (D - .16), 1, -.1, 0); else if (m === 1) met(S3, W - .04, y, -.08 - u * (D - .16), -1, -.1, 0); else if (m === 2) met(S3, .1 + u * (W - .2), y, -.04, 0, -.1, -1); else met(S3, .1 + u * (W - .2), Math.max(1.5, y), -D + .16, 0, -.1, 1);
-    met(S4, .95 + q(8) * 1.05, .05, -.1 - q(9) * (D - .7), 0, 1, 0); // rebond sur le sol
+    const q = k => quasi(i, k), a = q(0) * 6.283, r = .06 * Math.sqrt(q(1)), m = i % 4, u = q(7), y = .5 + q(6) * 1.8;
+    EMP.forEach((p, k) => { const e = p[(i + k) % 2]; met(SP[k], e[0] + Math.cos(a + k * 2) * r, H - .02, e[1] + Math.sin(a + k * 2) * r, 0, -1, 0); });
+    met(PL, .12 + q(2) * (W - .24), H - .03, -.1 - q(3) * (D - .2), (q(4) - .5) * .5, -1, (q(5) - .5) * .5);
+    // rebonds sur les murs, puis sur le sol
+    if (m === 0) met(MU, .04, y, -.08 - u * (D - .16), 1, -.1, 0); else if (m === 1) met(MU, W - .04, y, -.08 - u * (D - .16), -1, -.1, 0); else if (m === 2) met(MU, .1 + u * (W - .2), y, -.04, 0, -.1, -1); else met(MU, .1 + u * (W - .2), Math.max(1.5, y), -D + .16, 0, -.1, 1);
+    met(SO, .95 + q(8) * 1.05, .05, -.1 - q(9) * (D - .7), 0, 1, 0);
+    met(RU, W - .07, H - .05, -.06 - q(3) * (D - .12), -.35, -1, 0);
+    if (lustre && (!appl || i % 3 === 2)) met(AP, 1.5 + Math.cos(a) * .2, H - .3, -.75 + Math.sin(a) * .2, 0, -1, 0); else met(AP, 1.5 + (i % 2 ? .475 : -.475) + (q(1) - .5) * .08, 1.72 + (q(4) - .5) * .1, -D + .15, 0, -.1, 1);
+    lueurs(k => (q(k) - .5) * 2);
   }
   function patch(me) { const m = me.material; if (!m?.isMeshStandardMaterial || m.userData.am) return; m.userData.am = 1; m.onBeforeCompile = recette; m.needsUpdate = true; }
-  function recette(s) { s.uniforms.uAmb = amb; s.fragmentShader = 'uniform float uAmb;\n' + s.fragmentShader.replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace(/(iblIrradiance \+= getIBLIrradiance\( geometryNormal \));/, '$1 * uAmb;')); }
+  function recette(s) { s.uniforms.uAmb = amb; s.fragmentShader = 'uniform float uAmb;\n' + s.fragmentShader.replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace(/(iblIrradiance \+= getIBLIrradiance\( geometryNormal \));/, '$1 * uAmb;') + '\n#if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )\nradiance = min(radiance, vec3(2.5));\n#endif\n').replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_NORMALMAP\nmaterial.roughness = max(material.roughness, .27);\n#endif\n'); }
 
   // --- Images intermédiaires ---
   const flot = R.extensions.has('EXT_color_buffer_float') ? THREE.FloatType : THREE.HalfFloatType, near = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
@@ -40,7 +53,7 @@ export function realiste(R, scene, cam, { W, D, H }) {
   const fond = scene.background; let n = N, on = false, debut = 0; const taille = new THREE.Vector2();
 
   function dessine() { // assemble, ajoute le halo des lampes, affiche
-    const f = Math.min(1, n / 20); for (const m of [mLum, mFin]) { m.uniforms.p.value = P.texture; m.uniforms.a.value = A.texture; m.uniforms.f.value = f; }
+    const f = THREE.MathUtils.smoothstep(n, 14, 60); for (const m of [mLum, mFin]) { m.uniforms.p.value = P.texture; m.uniforms.a.value = A.texture; m.uniforms.f.value = f; }
     mLum.uniforms.d.value.set(1 / taille.x, 1 / taille.y); passe(mLum, F1);
     for (const e of [1, 2.2]) { mFlou.uniforms.t.value = F1.texture; mFlou.uniforms.d.value.set(e / F1.width, 0); passe(mFlou, F2); mFlou.uniforms.t.value = F2.texture; mFlou.uniforms.d.value.set(0, e / F1.height); passe(mFlou, F1); }
     mFin.uniforms.b.value = F1.texture; passe(mFin, null);
@@ -55,7 +68,11 @@ export function realiste(R, scene, cam, { W, D, H }) {
   let ombre = true;
   return {
     get actif() { return on; }, get fini() { return n >= N; }, get n() { return n; },
-    regler(v, group) { on = v; group?.traverse(patch); for (const l of L) l.visible = v; hemi.visible = v; amb.value = v ? .5 : 1; scene.background = v ? null : fond; R.setClearColor(0, v ? 0 : 1); fixe(); ombre = true; n = N; },
+    // lum : { groupe: allumé ? 1 : 0 } pour les lampes présentes dans la pièce ; tot : part de lumière restante (1 = tout allumé)
+    regler(v, group, lum, tot) {
+      on = v; group?.traverse(patch); for (const l of L) l.visible = v; hemi.visible = v; lustre = !!lum.opalel; appl = !!lum.opale; hemi.intensity = .5 - .34 * Math.min(1, tot * 6); hemi.color.set(tot ? '#fff4e6' : '#b9c8e6');
+      for (const l of SP) l.intensity = l.userData.i * lum.spot; for (const l of [PL, MU, SO]) l.intensity = l.userData.i * tot; AP.intensity = AP.userData.i * (appl + 1.6 * lustre); RU.intensity = RU.userData.i * lum.ledm * .9; for (const l of LU) l.intensity = l.userData.d[1] * (lum[l.userData.d[0]] ?? 0);
+      amb.value = v ? .5 : 1; scene.background = v ? null : fond; R.setClearColor(0, v ? 0 : 1); fixe(); ombre = true; n = N; },
     // La vue bouge : une image directe, avec les lampes à leur place
     direct() {
       R.getDrawingBufferSize(taille); if (P.width !== taille.x || P.height !== taille.y) { for (const t of [P, T, A, B]) t.setSize(taille.x, taille.y); for (const t of [F1, F2]) t.setSize(Math.max(1, taille.x >> 2), Math.max(1, taille.y >> 2)); }
@@ -63,7 +80,7 @@ export function realiste(R, scene, cam, { W, D, H }) {
       R.setRenderTarget(P); R.render(scene, cam); dessine();
     },
     // La vue est immobile : on affine
-    affine() { if (n >= N) return; pas(); dessine(); if (performance.now() - debut > DUREE && n > 40) { n = N; ranger(); } },
+    affine() { if (n >= N) return; pas(); dessine(); if (performance.now() - debut > DUREE && n >= 60) { n = N; ranger(); } },
     complet(k = 64) { if (n >= N) return dessine(); while (n < k) pas(); dessine(); },
   };
 }

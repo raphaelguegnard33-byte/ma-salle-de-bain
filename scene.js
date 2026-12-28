@@ -29,7 +29,7 @@ const BASE = {
   ambre: { color: '#5e3416', roughness: .1 }, cire: { color: '#f3e8d3', roughness: .6 },
   nickel: { color: '#bdb6ab', roughness: .24, metalness: 1 }, laqblanc: { color: '#ece8e0', roughness: .42 }, laqsauge: { color: '#8f9c86', roughness: .4 }, laqrose: { color: '#cfae9f', roughness: .5 }, laqnuit: { color: '#1d2f4b', roughness: .35 }, laqgraph: { color: '#3b3d40', roughness: .4 }, laqbord: { color: '#4a1f29', roughness: .32 },
   lingeo: { color: '#8a8a63', roughness: 1, nm: 1 }, linges: { color: '#94a18a', roughness: 1, nm: 1 }, linger: { color: '#cfae9f', roughness: 1, nm: 1 }, lingen: { color: '#3a4f70', roughness: 1, nm: 1 }, lingeb: { color: '#6a3843', roughness: 1, nm: 1 }, lingeg: { color: '#8b8a88', roughness: 1, nm: 1 },
-  led: { color: '#ffffff', emissive: '#ffd9a6', emissiveIntensity: 3.2 }, spot: { color: '#ffffff', emissive: '#fff0dc', emissiveIntensity: 4 }, opale: { color: '#fff7ea', emissive: '#ffdfb4', emissiveIntensity: 1.7, roughness: .3 },
+  ...Object.fromEntries(['ledm', 'lede', 'ledn'].map(k => [k, { color: '#ffffff', emissive: '#ffd9a6', emissiveIntensity: 3.2 }])), opalel: { color: '#fff7ea', emissive: '#ffdfb4', emissiveIntensity: 1.7, roughness: .3 }, spot: { color: '#ffffff', emissive: '#fff0dc', emissiveIntensity: 4 }, opale: { color: '#fff7ea', emissive: '#ffdfb4', emissiveIntensity: 1.7, roughness: .3 },
   flamme: { color: '#ffb75e', emissive: '#ffa23e', emissiveIntensity: 4 },
   verre: { color: '#a9b8b4', roughness: .02, metalness: 0, envMapIntensity: .3, transparent: true, opacity: .08, depthWrite: false, side: 2 },
   cannele: { color: '#e8f0ec', roughness: .12, envMapIntensity: .6, transparent: true, opacity: .34, depthWrite: false, side: 2 },
@@ -106,14 +106,14 @@ export function build(S, h, mat) {
     wall(nw, ny, S.douche, nx + nw / 2, ny / 2, z, 0); wall(nw, H - ny - nh, S.douche, nx + nw / 2, (H + ny + nh) / 2, z, 0);
     wall(nw, nh, S.dFond && id === 'spa' ? 'pierre' : S.douche, nx + nw / 2, ny + nh / 2, z - t, 0);
     box(nw, .008, t, m, nx + nw / 2, ny, z - t / 2); box(nw, .008, t, m, nx + nw / 2, ny + nh, z - t / 2); box(.008, nh, t, m, nx, ny + nh / 2, z - t / 2); box(.008, nh, t, m, nx + nw, ny + nh / 2, z - t / 2);
-    box(nw - .03, .008, .01, 'led', nx + nw / 2, ny + nh - .01, z - .02);
+    box(nw - .03, .008, .01, 'ledn', nx + nw / 2, ny + nh - .01, z - .02);
     cyl(.027, .027, .15, 'ambre', nx + .07, ny + .08, z - .05); cyl(.012, .012, .035, 'noirmat', nx + .07, ny + .172, z - .05);
     cyl(.027, .027, .13, S.bain === 'noirbain' ? 'sable' : 'noirbain', nx + .15, ny + .07, z - .05); cyl(.012, .012, .035, m, nx + .15, ny + .152, z - .05);
     rbox(.09, .025, .06, .01, 'cire', nx + .26, ny + .017, z - .05);
     wall(D - PIER, H, S.douche, XL, H / 2, -(D + PIER) / 2, PI / 2); }
 
   // --- Mur de droite, derrière la baignoire ---
-  if (S.droite === 'slats') { wall(D, H, S.dFond, W, H / 2, -D / 2, -PI / 2); const n = 38; for (let i = 0; i < n; i++) box(.028, H - h, .03, S.dMat, W - .014, (H + h) / 2, -(i + .5) * D / n); box(.012, .012, D, 'led', W - .04, H - .012, -D / 2); }
+  if (S.droite === 'slats') { wall(D, H, S.dFond, W, H / 2, -D / 2, -PI / 2); const n = 38; for (let i = 0; i < n; i++) box(.028, H - h, .03, S.dMat, W - .014, (H + h) / 2, -(i + .5) * D / n); box(.012, .012, D, 'ledm', W - .04, H - .012, -D / 2); }
   else if (S.droite === 'arch') {
     const s = new THREE.Shape([[0, 0], [D, 0], [D, H - h], [0, H - h]].map(p => new THREE.Vector2(...p))), o = new THREE.Path(), r = .62, c = D / 2, y = 1.42;
     o.moveTo(c - r, .0001); o.lineTo(c - r, y); o.absarc(c, y, r, PI, 0, true); o.lineTo(c + r, .0001); o.closePath(); s.holes.push(o);
@@ -121,11 +121,11 @@ export function build(S, h, mat) {
     const l = bins.get('R_' + S.dMat), g = l[l.length - 1], b = new THREE.Box3().setFromBufferAttribute(g.attributes.position); g.translate(W - b.max.x, 0, -b.max.z);
     wall(D, H, S.dFond, W - .001, H / 2, -D / 2, -PI / 2);
     const arc = [[W - .045, h + .02, -c + r - .012]]; for (let i = 0; i <= 14; i++) { const a = i / 14 * PI; arc.push([W - .045, h + y + Math.sin(a) * (r - .012), -c + Math.cos(a) * (r - .012)]); } arc.push([W - .045, h + .02, -c - r + .012]);
-    tube(arc, .006, 'led');
+    tube(arc, .006, 'ledm');
   } else {
     wall(D, H, S.dMat, W, H / 2, -D / 2, -PI / 2);
     if (S.droite === 'onyx') for (const z of [0, .63, 1.26, 1.89]) box(.012, H - h, .014, m, W - .006, (H + h) / 2, -Math.min(D - .007, Math.max(.007, z)));
-    if (S.droite === 'panel') { box(.012, .012, D, 'led', W - .012, H - .012, -D / 2); if (S.moulure) for (const [z, w] of [[.33, .44], [.945, .62], [1.56, .44]]) { const y0 = h + .16, y1 = H - .2, q = .02; for (const s of [-1, 1]) box(q, y1 - y0, q, S.dMat, W - .008, (y0 + y1) / 2, -z + s * w / 2); for (const y of [y0, y1]) box(q, q, w + q, S.dMat, W - .008, y, -z); } }
+    if (S.droite === 'panel') { box(.012, .012, D, 'ledm', W - .012, H - .012, -D / 2); if (S.moulure) for (const [z, w] of [[.33, .44], [.945, .62], [1.56, .44]]) { const y0 = h + .16, y1 = H - .2, q = .02; for (const s of [-1, 1]) box(q, y1 - y0, q, S.dMat, W - .008, (y0 + y1) / 2, -z + s * w / 2); for (const y of [y0, y1]) box(q, q, w + q, S.dMat, W - .008, y, -z); } }
     if (S.droite === 'cadres') for (const [z, w] of [[.33, .42], [.945, .62], [1.56, .42]]) { const y0 = h + .25, y1 = H - .2, q = .012; for (const s of [-1, 1]) box(q, y1 - y0, q, m, W - .006, (y0 + y1) / 2, -z + s * w / 2); for (const y of [y0, y1]) box(q, q, w + q, m, W - .006, y, -z); }
   }
 
@@ -133,7 +133,7 @@ export function build(S, h, mat) {
   for (const s of [-1, 1]) {
     const x0 = s < 0 ? 0 : XR, w = s < 0 ? XL : W - XR, e = s < 0 ? XL : XR, es = s < 0 && S.estradeG || S.estrade;
     rbox(w, .045, D, .008, es, x0 + w / 2, h - .0225, -D / 2); box(w - .05, h - .045, D, es, x0 + w / 2 + s * .025, (h - .045) / 2, -D / 2);
-    box(.012, .01, D - .02, 'led', e + s * .03, h - .052, -D / 2);
+    box(.012, .01, D - .02, 'lede', e + s * .03, h - .052, -D / 2);
     box(.004, .003, D - .04, m, e + s * .035, h + .0005, -D / 2); // bande antidérapante
   }
 
@@ -188,7 +188,7 @@ export function build(S, h, mat) {
 
   // --- Meuble vasque ---
   const vx = (XL + XR) / 2 + .01, vw = 1.02, vd = .46, vz = -D + vd / 2;
-  rbox(vw, .36, vd - .02, .012, wood, vx, .66, vz - .01); rbox(vw + .02, .04, vd + .01, .006, S.plan, vx, .86, vz + .005); box(vw - .04, .008, .012, 'led', vx, .476, vz + .1);
+  rbox(vw, .36, vd - .02, .012, wood, vx, .66, vz - .01); rbox(vw + .02, .04, vd + .01, .006, S.plan, vx, .86, vz + .005); box(vw - .04, .008, .012, 'ledn', vx, .476, vz + .1);
   if (S.meuble === 'flute') { const n = 38; for (let i = 0; i < n; i++) cyl(.0128, .0128, .35, wood, vx - vw / 2 + (i + .5) * vw / n, .66, vz + vd / 2 - .018, { s: 12 }); box(vw, .008, .012, m, vx, .833, vz + vd / 2 - .008); }
   else { box(vw - .02, .004, .004, 'noirbain', vx, .66, vz + vd / 2 - .0195); for (const y of [.79, .61]) { box(.26, .012, .012, m, vx, y, vz + vd / 2 + .004); for (const s of [-1, 1]) box(.012, .012, .024, m, vx + s * .12, y, vz + vd / 2 - .008); } }
   add(tub(.235, .165, .125, S.forme === 'squircle' ? { e: 5, pied: .08, t: .016 } : { e: 2, pied: .32, t: .014 }), S.vasque, vx, .88, vz + .04);
@@ -201,21 +201,21 @@ export function build(S, h, mat) {
   // --- Miroir rétroéclairé ---
   { const z = -D + .035, disc = (grow, k, zz, dep) => { let s = new THREE.Shape(), y = 1.66; if (S.miroir === 'round') s.absarc(0, 0, .40 + grow, 0, 2 * PI); else if (S.miroir === 'arch') { const w = .34 + grow; s.moveTo(-w, -.43 - grow); s.lineTo(w, -.43 - grow); s.lineTo(w, .12); s.absarc(0, .12, w, 0, PI); s.lineTo(-w, -.43 - grow); } else { const w = .43 + grow, q = .44 + grow; s.moveTo(-w, -q); s.lineTo(w, -q); s.lineTo(w, q); s.lineTo(-w, q); s.closePath(); }
       add(dep ? new THREE.ExtrudeGeometry(s, { depth: dep, bevelEnabled: false, curveSegments: 48 }) : new THREE.ShapeGeometry(s, 48), k, vx, y, zz); };
-    disc(-.02, 'led', -D + .012, .006); disc(.012, m, z - .012, .012); disc(0, 'miroir', z + .003, 0); }
+    disc(-.02, 'ledn', -D + .012, .006); disc(.012, m, z - .012, .012); disc(0, 'miroir', z + .003, 0); }
   // Luminaires de part et d'autre
   for (const s of [-1, 1]) { const x = vx + s * .475, z = -D;
     if (S.lampe === 'globe') { cyl(.035, .035, .014, m, x, 1.62, z + .007, { rx: PI / 2 }); tube([[x, 1.62, z], [x, 1.62, z + .07], [x, 1.66, z + .085]], .007, m); sph(.055, 'opale', x, 1.72, z + .085); }
     if (S.lampe === 'tube') { box(.024, .62, .02, m, x, 1.66, z + .012); cyl(.013, .013, .56, 'opale', x, 1.66, z + .036); }
     if (S.lampe === 'pendant') { cyl(.003, .003, H - 1.86, 'noirmat', x, (H + 1.86) / 2, z + .13); if (id === 'medi') { for (let i = 0; i < 9; i++) { const a = i / 8, r = .03 + .07 * Math.sin(a * PI * .8 + .25); add(new THREE.TorusGeometry(r, .005, 6, 28), 'chene', x, 1.88 - a * .15, z + .13, 0, false, PI / 2); } sph(.03, 'opale', x, 1.78, z + .13); } else { cyl(.035, .075, .13, 'linge', x, 1.80, z + .13); cyl(.066, .066, .004, 'opale', x, 1.737, z + .13); } } }
-  if (S.lustre) { const y = H - .2; cyl(.05, .05, .02, m, vx, H - .01, -.75); cyl(.006, .006, .2, m, vx, H - .1, -.75); for (const [r, d, n] of [[.2, 0, 20], [.12, -.07, 12]]) { add(new THREE.TorusGeometry(r, .008, 8, 48), m, vx, y + d, -.75, 0, false, PI / 2); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI; cyl(.008, .008, .08, 'opale', vx + Math.cos(a) * r, y + d - .045, -.75 + Math.sin(a) * r, { s: 10 }); } } }
+  if (S.lustre) { const y = H - .2; cyl(.05, .05, .02, m, vx, H - .01, -.75); cyl(.006, .006, .2, m, vx, H - .1, -.75); for (const [r, d, n] of [[.2, 0, 20], [.12, -.07, 12]]) { add(new THREE.TorusGeometry(r, .008, 8, 48), m, vx, y + d, -.75, 0, false, PI / 2); for (let i = 0; i < n; i++) { const a = i / n * 2 * PI; cyl(.008, .008, .08, 'opalel', vx + Math.cos(a) * r, y + d - .045, -.75 + Math.sin(a) * r, { s: 10 }); } } }
 
   // --- Déco au-dessus de la robinetterie de baignoire ---
   const sx = (XR + W) / 2 + (S.droite === 'arch' ? -.03 : 0);
   const items = [(x, y, z) => { rbox(.24, .05, .13, .02, S.linge, x, y + .025, z); rbox(.23, .05, .125, .02, S.linge2, x, y + .075, z); }, (x, y, z) => { cyl(.03, .045, .16, 'terre', x, y + .08, z); cyl(.015, .03, .05, 'terre', x, y + .185, z); }, (x, y, z) => { cyl(.03, .03, .1, 'cire', x, y + .05, z); cyl(.026, .026, .06, 'cire', x + .07, y + .03, z + .01); }, (x, y, z) => { cyl(.028, .028, .14, 'ambre', x, y + .07, z); cyl(.02, .02, .11, 'sable', x + .065, y + .055, z); }, (x, y, z) => trail(x, y, z)];
   function leaf(len, w, bend, k, x, y, z, ry, tilt) { const P = [], I = [], n = 8; for (let i = 0; i <= n; i++) { const u = i / n, q = Math.sin(Math.pow(u, .75) * PI) * w / 2, yy = -bend * u * u * len, zz = u * len; P.push(-q, yy + q * .3, zz, 0, yy, zz, q, yy + q * .3, zz); if (i) for (const s of [0, 1]) { const a = (i - 1) * 3 + s, b = i * 3 + s; I.push(a, b, a + 1, a + 1, b, b + 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.rotateX(-tilt); g.rotateY(ry); g.computeVertexNormals(); add(g, k, x, y, z); }
   function trail(x, y, z) { cyl(.05, .038, .085, S.bain === 'noirbain' ? 'sable' : 'blancmat', x, y + .043, z); for (let j = 0; j < 9; j++) { const a = j / 9 * 2 * PI; let px = x + Math.cos(a) * .03, py = y + .09, pz = z + Math.sin(a) * .03; const L = 4 + (rnd() * 5 | 0); for (let i = 0; i < L; i++) { leaf(.05, .034, .5, 'feuille', px, py, pz, a * 2 + i * 2.1, .2 - i * .1); px += Math.cos(a) * .014; pz = Math.max(-D + .02, pz + Math.sin(a) * .008 + .006); py -= i < 2 ? -.008 : .032; } } }
-  if (S.deco === 'shelves') [1.42, 1.76, 2.1].forEach((y, i) => { box(.76, .026, .17, S.fond === 'noyer' ? 'noirbois' : wood, sx, y, -D + .085); box(.72, .006, .008, 'led', sx, y - .016, -D + .03); const pick = [[0, 3], [1, 4], [2, 0]][i]; items[pick[0]](sx - .2, y + .013, -D + .09); items[pick[1]](sx + .2, y + .013, -D + .09); });
-  else [-.21, .21].forEach((dx, i) => { const w = .15, y0 = 1.42, r = w; const s = new THREE.Shape(); s.moveTo(-w, 0); s.lineTo(w, 0); s.lineTo(w, .42); s.absarc(0, .42, r, 0, PI); s.lineTo(-w, 0); const o = new THREE.Path(), q = w - .014; o.moveTo(-q, .014); o.lineTo(q, .014); o.lineTo(q, .42); o.absarc(0, .42, q, 0, PI); o.lineTo(-q, .014); const f = s.clone(); f.holes.push(o); add(new THREE.ExtrudeGeometry(f, { depth: .13, bevelEnabled: false, curveSegments: 28 }), id === 'palace' ? 'or' : S.mur, sx + dx, y0, -D); add(new THREE.ShapeGeometry(s, 28), id === 'palace' ? 'calacatta' : S.nicheIn ?? 'zellige', sx + dx, y0, -D + .004); box(.25, .014, .12, id === 'palace' ? 'or' : wood, sx + dx, y0 + .27, -D + .06); box(.2, .006, .006, 'led', sx + dx, y0 + .26, -D + .02); items[i ? 4 : 1](sx + dx, y0 + .277, -D + .065); items[i ? 2 : 3](sx + dx - .03, y0 + .014, -D + .065); });
+  if (S.deco === 'shelves') [1.42, 1.76, 2.1].forEach((y, i) => { box(.76, .026, .17, S.fond === 'noyer' ? 'noirbois' : wood, sx, y, -D + .085); box(.72, .006, .008, 'ledn', sx, y - .016, -D + .03); const pick = [[0, 3], [1, 4], [2, 0]][i]; items[pick[0]](sx - .2, y + .013, -D + .09); items[pick[1]](sx + .2, y + .013, -D + .09); });
+  else [-.21, .21].forEach((dx, i) => { const w = .15, y0 = 1.42, r = w; const s = new THREE.Shape(); s.moveTo(-w, 0); s.lineTo(w, 0); s.lineTo(w, .42); s.absarc(0, .42, r, 0, PI); s.lineTo(-w, 0); const o = new THREE.Path(), q = w - .014; o.moveTo(-q, .014); o.lineTo(q, .014); o.lineTo(q, .42); o.absarc(0, .42, q, 0, PI); o.lineTo(-q, .014); const f = s.clone(); f.holes.push(o); add(new THREE.ExtrudeGeometry(f, { depth: .13, bevelEnabled: false, curveSegments: 28 }), id === 'palace' ? 'or' : S.mur, sx + dx, y0, -D); add(new THREE.ShapeGeometry(s, 28), id === 'palace' ? 'calacatta' : S.nicheIn ?? 'zellige', sx + dx, y0, -D + .004); box(.25, .014, .12, id === 'palace' ? 'or' : wood, sx + dx, y0 + .27, -D + .06); box(.2, .006, .006, 'ledn', sx + dx, y0 + .26, -D + .02); items[i ? 4 : 1](sx + dx, y0 + .277, -D + .065); items[i ? 2 : 3](sx + dx - .03, y0 + .014, -D + .065); });
 
   // --- Grande plante, au bout de la baignoire côté porte ---
   if (S.plante !== 'sans') { const px = W - .155, pz = -.115; cyl(.09, .07, .2, { spa: 'sable', marbre: 'blancmat', medi: 'terre', noir: 'noirbain', palace: 'or', onyx: 'noirbain' }[id] ?? S.pot, px, h + .1, pz); cyl(.082, .082, .006, 'terreau', px, h + .198, pz);
@@ -235,6 +235,6 @@ export function build(S, h, mat) {
     const rx = 1.895; for (const s of [-1, 1]) cyl(.012, .012, 1.35, m, rx + s * .135, 1.2, -.06, { f: true }); for (let i = 0; i < 16; i++) cyl(.008, .008, .27, m, rx, .6 + i * .08, -.06, { rz: PI / 2, f: true, s: 12 }); rbox(.22, .55, .03, .012, S.linge, rx, 1.32, -.085, true); }
 
   const G = new THREE.Group(), F = new THREE.Group(); F.name = 'FRONT'; G.add(F);
-  for (const [k, l] of bins) { const key = k.slice(2), me = new THREE.Mesh(mergeGeometries(l), mat(key)); me.name = k; const glow = ['led', 'spot', 'opale', 'flamme', 'verre', 'cannele', 'miroir'].includes(key); me.castShadow = !glow && key !== 'plafond'; me.receiveShadow = !glow; (k[0] === 'F' ? F : G).add(me); }
+  for (const [k, l] of bins) { const key = k.slice(2), me = new THREE.Mesh(mergeGeometries(l), mat(key)); me.name = k; const glow = ['ledm', 'lede', 'ledn', 'spot', 'opale', 'opalel', 'flamme', 'verre', 'cannele', 'miroir'].includes(key); me.castShadow = !glow && key !== 'plafond'; me.receiveShadow = !glow; (k[0] === 'F' ? F : G).add(me); }
   return G;
 }
